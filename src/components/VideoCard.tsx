@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Video } from '../types';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useColorScheme } from 'react-native';
+import { useTheme } from '../hooks/useTheme';
 
 interface VideoCardProps {
   video: Video;
@@ -27,11 +27,10 @@ export default function VideoCard({
   layout = 'vertical',
 }: VideoCardProps) {
   const router = useRouter();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
 
   const cardWidth = width || Dimensions.get('window').width;
-  const thumbnailHeight = layout === 'vertical' ? (cardWidth * 9) / 16 : 94;
+  const thumbnailHeight = layout === 'vertical' ? (cardWidth * 9) / 16 : 90;
 
   const handlePress = () => {
     router.push({
@@ -65,17 +64,17 @@ export default function VideoCard({
         </View>
         <View style={styles.horizontalContent}>
           <Text
-            style={[styles.horizontalTitle, { color: isDark ? '#fff' : '#000' }]}
+            style={[styles.horizontalTitle, { color: colors.text }]}
             numberOfLines={2}
           >
             {video.title}
           </Text>
           <View style={styles.horizontalMeta}>
-            <Text style={[styles.metaText, { color: isDark ? '#aaa' : '#606060' }]}>
+            <Text style={[styles.metaText, { color: colors.textSecondary }]}>
               {video.channelName}
               {video.verified && ' ✓'}
             </Text>
-            <Text style={[styles.metaText, { color: isDark ? '#aaa' : '#606060' }]}>
+            <Text style={[styles.metaText, { color: colors.textSecondary }]}>
               {video.views} • {video.timestamp}
             </Text>
           </View>
@@ -113,20 +112,22 @@ export default function VideoCard({
         )}
         <View style={styles.textContent}>
           <Text
-            style={[styles.title, { color: isDark ? '#fff' : '#000' }]}
+            style={[styles.title, { color: colors.text }]}
             numberOfLines={2}
           >
             {video.title}
           </Text>
           <TouchableOpacity onPress={handleChannelPress}>
-            <Text style={[styles.channelName, { color: isDark ? '#aaa' : '#606060' }]}>
-              {video.channelName}
+            <View style={styles.channelRow}>
+              <Text style={[styles.channelName, { color: colors.textSecondary }]}>
+                {video.channelName}
+              </Text>
               {video.verified && (
-                <MaterialIcons name="check-circle" size={12} color="#606060" />
+                <MaterialIcons name="check-circle" size={12} color={colors.textSecondary} />
               )}
-            </Text>
+            </View>
           </TouchableOpacity>
-          <Text style={[styles.meta, { color: isDark ? '#aaa' : '#606060' }]}>
+          <Text style={[styles.meta, { color: colors.textSecondary }]}>
             {video.views} • {video.timestamp}
           </Text>
         </View>
@@ -134,7 +135,7 @@ export default function VideoCard({
           <MaterialIcons
             name="more-vert"
             size={20}
-            color={isDark ? '#fff' : '#606060'}
+            color={colors.icon}
           />
         </TouchableOpacity>
       </View>
@@ -152,47 +153,48 @@ const styles = StyleSheet.create({
   },
   thumbnail: {
     width: '100%',
-    backgroundColor: '#e0e0e0',
-    borderRadius: Platform.OS === 'web' ? 12 : 8,
+    backgroundColor: '#202020',
+    borderRadius: Platform.OS === 'web' ? 12 : 0,
   },
   durationBadge: {
     position: 'absolute',
-    bottom: 8,
-    right: 8,
+    bottom: 4,
+    right: 4,
     backgroundColor: 'rgba(0,0,0,0.8)',
     paddingHorizontal: 4,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: 2,
   },
   durationText: {
     color: '#fff',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   liveBadge: {
     position: 'absolute',
-    bottom: 8,
-    right: 8,
-    backgroundColor: '#ff0000',
-    paddingHorizontal: 6,
+    bottom: 4,
+    right: 4,
+    backgroundColor: '#cc0000',
+    paddingHorizontal: 4,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: 2,
   },
   liveText: {
     color: '#fff',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   content: {
     flexDirection: 'row',
     paddingTop: 12,
-    paddingHorizontal: Platform.OS === 'web' ? 0 : 12,
+    paddingHorizontal: Platform.OS === 'web' ? 0 : 4,
   },
   channelAvatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
     marginRight: 12,
+    backgroundColor: '#202020',
   },
   textContent: {
     flex: 1,
@@ -201,21 +203,27 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: Platform.OS === 'web' ? '500' : '600',
     lineHeight: 20,
-    marginBottom: 4,
+    marginBottom: 6,
+  },
+  channelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   channelName: {
-    fontSize: 12,
+    fontSize: 13,
     marginBottom: 2,
   },
   meta: {
-    fontSize: 12,
+    fontSize: 13,
   },
   metaText: {
-    fontSize: 12,
+    fontSize: 13,
     lineHeight: 18,
   },
   moreButton: {
-    padding: 4,
+    padding: 2,
+    marginLeft: 'auto',
   },
   horizontalContainer: {
     flexDirection: 'row',
@@ -228,8 +236,8 @@ const styles = StyleSheet.create({
   },
   horizontalThumbnail: {
     width: 168,
-    backgroundColor: '#e0e0e0',
-    borderRadius: Platform.OS === 'web' ? 8 : 6,
+    backgroundColor: '#202020',
+    borderRadius: Platform.OS === 'web' ? 8 : 0,
   },
   horizontalContent: {
     flex: 1,
@@ -237,7 +245,7 @@ const styles = StyleSheet.create({
   },
   horizontalTitle: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
     lineHeight: 20,
     marginBottom: 4,
   },

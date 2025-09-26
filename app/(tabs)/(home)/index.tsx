@@ -13,15 +13,14 @@ import VideoCard from '../../../src/components/VideoCard';
 import { mockVideos, mockCategories } from '../../../src/utils/mockData';
 import { useWindowDimensions } from '../../../src/utils/responsive';
 import { Category } from '../../../src/types';
-import { useColorScheme } from 'react-native';
+import { useTheme } from '../../../src/hooks/useTheme';
 
 export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [videos, setVideos] = useState(mockVideos);
   const dimensions = useWindowDimensions();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -38,12 +37,12 @@ export default function HomeScreen() {
         {
           backgroundColor:
             item.id === selectedCategory
-              ? isDark
-                ? '#fff'
-                : '#000'
-              : isDark
-              ? '#3f3f3f'
-              : '#f2f2f2',
+              ? colors.chipBackgroundActive
+              : colors.chipBackground,
+          borderColor:
+            item.id === selectedCategory
+              ? colors.chipBackgroundActive
+              : colors.border,
         },
       ]}
       onPress={() => setSelectedCategory(item.id)}
@@ -54,12 +53,8 @@ export default function HomeScreen() {
           {
             color:
               item.id === selectedCategory
-                ? isDark
-                  ? '#000'
-                  : '#fff'
-                : isDark
-                ? '#fff'
-                : '#000',
+                ? colors.chipTextActive
+                : colors.chipText,
           },
         ]}
       >
@@ -89,7 +84,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? '#0f0f0f' : '#fff' }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.categoriesContainer}>
         <FlatList
           data={mockCategories}
@@ -111,7 +106,7 @@ export default function HomeScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={isDark ? '#fff' : '#000'}
+            tintColor={colors.text}
           />
         }
         showsVerticalScrollIndicator={Platform.OS === 'web'}
@@ -129,9 +124,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   categoriesContainer: {
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: '#e5e5e5',
+    paddingVertical: 8,
+    borderBottomWidth: 0,
   },
   categoriesList: {
     paddingHorizontal: 16,
@@ -139,16 +133,17 @@ const styles = StyleSheet.create({
   },
   categoryChip: {
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 6,
     borderRadius: 8,
     marginRight: 8,
+    borderWidth: 0.5,
   },
   categoryText: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '400',
   },
   videoGrid: {
-    paddingTop: 16,
+    paddingTop: 8,
     paddingBottom: 100,
   },
   videoCardContainer: {

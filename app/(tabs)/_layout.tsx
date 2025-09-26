@@ -1,25 +1,32 @@
 import { Tabs } from 'expo-router';
-import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { useColorScheme, Platform } from 'react-native';
+import { MaterialIcons, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
+import { Platform } from 'react-native';
+import { useTheme } from '../../src/hooks/useTheme';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: isDark ? '#fff' : '#000',
-        tabBarInactiveTintColor: isDark ? '#999' : '#666',
+        tabBarActiveTintColor: colors.tabBarIcon,
+        tabBarInactiveTintColor: colors.tabBarIconInactive,
         tabBarStyle: {
-          backgroundColor: isDark ? '#212121' : '#fff',
-          borderTopColor: isDark ? '#333' : '#e5e5e5',
-          height: Platform.OS === 'ios' ? 85 : 60,
-          paddingBottom: Platform.OS === 'ios' ? 25 : 5,
+          backgroundColor: colors.tabBarBackground,
+          borderTopColor: colors.tabBarBorder,
+          borderTopWidth: 0,
+          height: Platform.OS === 'ios' ? 80 : 56,
+          paddingBottom: Platform.OS === 'ios' ? 20 : 4,
+          paddingTop: 4,
+          elevation: 0,
         },
         tabBarLabelStyle: {
           fontSize: 10,
-          fontWeight: '500',
+          fontWeight: '400',
+          marginTop: -2,
+        },
+        tabBarIconStyle: {
+          marginBottom: -2,
         },
         headerShown: false,
       }}
@@ -31,7 +38,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, focused }) => (
             <MaterialIcons
               name={focused ? 'home' : 'home'}
-              size={24}
+              size={focused ? 24 : 22}
               color={color}
             />
           ),
@@ -41,10 +48,10 @@ export default function TabLayout() {
         name="shorts"
         options={{
           title: 'Shorts',
-          tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons
-              name="play-box-outline"
-              size={24}
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'play' : 'play-outline'}
+              size={focused ? 20 : 18}
               color={color}
             />
           ),
@@ -55,9 +62,9 @@ export default function TabLayout() {
         options={{
           title: '',
           tabBarIcon: ({ color }) => (
-            <MaterialIcons
+            <Ionicons
               name="add-circle-outline"
-              size={32}
+              size={36}
               color={color}
             />
           ),
@@ -67,10 +74,10 @@ export default function TabLayout() {
         name="subscriptions"
         options={{
           title: 'Subscriptions',
-          tabBarIcon: ({ color }) => (
+          tabBarIcon: ({ color, focused }) => (
             <MaterialCommunityIcons
               name="youtube-subscription"
-              size={24}
+              size={focused ? 24 : 22}
               color={color}
             />
           ),
@@ -80,10 +87,10 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: 'You',
-          tabBarIcon: ({ color }) => (
+          tabBarIcon: ({ color, focused }) => (
             <MaterialIcons
               name="account-circle"
-              size={24}
+              size={focused ? 26 : 24}
               color={color}
             />
           ),
